@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bindaud Nature Getaway</title>
+<meta name="claude:search" content="Borang tempahan campsite dan chalet untuk pelanggan. Pilih tarikh, unit chalet atau lot khemah, bilangan tetamu dan tambahan seperti set BBQ, lihat jumlah harga dan deposit, kemudian hantar tempahan melalui WhatsApp. Tema hijau hutan.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hutan:#1f3d2b; --daun:#2f6b45; --lumut:#8fb996; --pasir:#f4efe4; --kayu:#a0673a; --api:#e07a2f;
+  --teks:#1d2520; --kelabu:#6b736e; --garis:#e2dccd; --putih:#fffdf8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--pasir);color:var(--teks);line-height:1.5}
+header{background:linear-gradient(160deg,var(--hutan),var(--daun));color:#fff;padding:36px 20px 64px;text-align:center;position:relative;overflow:hidden}
+header svg.gunung{position:absolute;bottom:-1px;left:0;width:100%;height:60px}
+header .logo{font-size:40px}
+header h1{font-family:'Fraunces',serif;font-size:28px;margin:6px 0 4px}
+header p{opacity:.85;font-size:14px}
+main{max-width:560px;margin:-30px auto 40px;padding:0 14px;position:relative}
+.kad{background:var(--putih);border-radius:18px;padding:20px;margin-bottom:14px;box-shadow:0 4px 18px rgba(31,61,43,.08)}
+.kad h2{font-family:'Fraunces',serif;font-size:19px;color:var(--hutan);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.kad h2 .no{background:var(--daun);color:#fff;font-family:'Plus Jakarta Sans';font-size:13px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.tab{display:flex;background:var(--pasir);border-radius:12px;padding:4px;margin-bottom:14px}
+.tab button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font:600 14px 'Plus Jakarta Sans';color:var(--kelabu);cursor:pointer}
+.tab button.aktif{background:var(--putih);color:var(--hutan);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.unit{border:2px solid var(--garis);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:.15s}
+.unit:hover{border-color:var(--lumut)}
+.unit.pilih{border-color:var(--daun);background:#f1f7f2}
+.unit.penuh{opacity:.45;cursor:not-allowed}
+.unit .foto{width:96px;height:96px;object-fit:cover;border-radius:10px;flex-shrink:0}
+.unit .ikon{font-size:30px;line-height:1}
+.unit .info{flex:1}
+.unit b{display:block;font-size:15px}
+.unit small{color:var(--kelabu);font-size:12.5px;display:block}
+.unit .harga{text-align:right;font-size:12px;color:var(--kelabu);white-space:nowrap}
+.unit .harga strong{display:block;color:var(--kayu);font-size:16px}
+.label-penuh{display:inline-block;background:#c0392b;color:#fff;font-size:11px;padding:1px 8px;border-radius:20px;margin-top:4px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px;color:var(--hutan)}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--garis);border-radius:11px;font:15px 'Plus Jakarta Sans';background:#fff;color:var(--teks)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--daun)}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kaunter{display:flex;align-items:center;border:1.5px solid var(--garis);border-radius:11px;background:#fff;overflow:hidden}
+.kaunter button{border:0;background:var(--pasir);width:44px;height:46px;font-size:20px;color:var(--hutan);cursor:pointer}
+.kaunter span{flex:1;text-align:center;font-weight:700}
+.tambahan{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--garis);gap:10px}
+.tambahan:last-child{border:0}
+.tambahan small{color:var(--kelabu);display:block;font-size:12px}
+.tambahan .kaunter{width:120px;flex-shrink:0}
+.tambahan .kaunter button{width:36px;height:36px}
+.nota{font-size:12.5px;color:var(--kelabu);margin-top:6px}
+.ralat{color:#c0392b;font-size:13px;margin-top:6px;display:none}
+.ringkasan .baris{display:flex;justify-content:space-between;font-size:14px;padding:5px 0}
+.ringkasan .baris span:first-child{color:var(--kelabu)}
+.ringkasan .jumlah{border-top:2px solid var(--hutan);margin-top:8px;padding-top:10px;font-weight:700;font-size:18px;color:var(--hutan)}
+.ringkasan .deposit{background:#fff4e8;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;color:var(--kayu)}
+.btn{display:block;width:100%;border:0;background:#25D366;color:#fff;font:700 16px 'Plus Jakarta Sans';padding:16px;border-radius:14px;cursor:pointer;margin-top:6px;box-shadow:0 4px 14px rgba(37,211,102,.35)}
+.btn:disabled{background:#b5c2b9;box-shadow:none;cursor:not-allowed}
+.kemudahan{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.kemudahan span{background:var(--pasir);border-radius:20px;padding:4px 10px;font-size:12px}
+footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--hutan);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;display:none;z-index:9;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⛺🏡</div>
+  <h1 id="namaTempat">Bindaud Nature Getaway</h1>
+  <p id="slogan">Campsite & Chalet · Tempah dalam 1 minit</p>
+  <svg class="gunung" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60 L0 40 L60 15 L110 38 L170 5 L240 42 L300 18 L360 36 L400 22 L400 60Z" fill="#f4efe4"/></svg>
+</header>
+
+<main>
+
+  <!-- 1. Tarikh -->
+  <div class="kad">
+    <h2><span class="no">1</span> Tarikh menginap</h2>
+    <div class="dua">
+      <div><label>Check-in</label><input type="date" id="checkin"></div>
+      <div><label>Check-out</label><input type="date" id="checkout"></div>
+    </div>
+    <p class="nota" id="notaMalam">Pilih tarikh untuk lihat unit yang kosong.</p>
+    <p class="ralat" id="ralatTarikh"></p>
+  </div>
+
+  <!-- 2. Unit -->
+  <div class="kad">
+    <h2><span class="no">2</span> Pilih penginapan</h2>
+    <div class="tab">
+      <button data-jenis="chalet">🏡 Chalet</button>
+      <button class="aktif" data-jenis="campsite">⛺ Campsite</button>
+    </div>
+    <div id="senaraiUnit"></div>
+  </div>
+
+  <!-- 3. Tetamu -->
+  <div class="kad">
+    <h2><span class="no">3</span> Bilangan tetamu</h2>
+    <div class="dua">
+      <div><label>Dewasa</label><div class="kaunter"><button data-k="dewasa" data-d="-1">−</button><span id="dewasa">2</span><button data-k="dewasa" data-d="1">+</button></div></div>
+      <div><label>Kanak-kanak</label><div class="kaunter"><button data-k="kanak" data-d="-1">−</button><span id="kanak">0</span><button data-k="kanak" data-d="1">+</button></div></div>
+    </div>
+    <p class="nota" id="notaKapasiti"></p>
+  </div>
+
+  <!-- 4. Tambahan -->
+  <div class="kad">
+    <h2><span class="no">4</span> Tambahan (pilihan)</h2>
+    <div id="senaraiTambahan"></div>
+  </div>
+
+  <!-- 5. Maklumat -->
+  <div class="kad">
+    <h2><span class="no">5</span> Maklumat anda</h2>
+    <label>Nama penuh</label><input id="nama" placeholder="cth: Ahmad bin Ali">
+    <label>No. telefon</label><input id="telefon" type="tel" placeholder="cth: 0123456789">
+    <label>Anggaran masa tiba</label>
+    <select id="masaTiba"></select>
+    <label>Tahu tentang kami dari mana?</label>
+    <select id="rujukan">
+      <option value="">— Pilih —</option>
+      <option>Facebook</option><option>Instagram</option><option>TikTok</option>
+      <option>Google / Waze</option><option>Website</option><option>Kawan / Keluarga</option>
+      <option>Pernah datang</option><option>Lain-lain</option>
+    </select>
+    <label>Catatan / permintaan khas</label>
+    <textarea id="catatan" rows="2" placeholder="cth: datang dengan 2 kereta, nak lot tepi sungai"></textarea>
+  </div>
+
+  <!-- Ringkasan -->
+  <div class="kad ringkasan">
+    <h2>🧾 Ringkasan tempahan</h2>
+    <div id="ringkasan"><p class="nota">Lengkapkan tarikh dan pilih unit dahulu.</p></div>
+    <button class="btn" id="hantar" disabled>Hantar tempahan via WhatsApp</button>
+    <a class="btn" id="pautanWa" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;text-decoration:none">✅ Buka WhatsApp &amp; tekan Hantar</a>
+    <p class="nota" style="text-align:center">Tempahan disahkan selepas bayaran deposit diterima.</p>
+  </div>
+
+</main>
+
+<footer id="kaki"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   TETAPAN — ubah di sini sahaja
+   ========================================================= */
+const CONFIG = {
+  nama: "Bindaud Nature Getaway",
+  slogan: "Campsite & Chalet · Tempah dalam 1 minit",
+  whatsapp: "60123456789",          // format antarabangsa, tanpa + atau sengkang
+  alamat: "Alamat lokasi anda",
+  checkinMasa: "3:00 petang",
+  checkoutMasa: "12:00 tengah hari",
+  depositPeratus: 50,                // % deposit untuk sahkan tempahan
+  hujungMinggu: [5, 6],              // malam Jumaat(5) & Sabtu(6) guna harga hujung minggu
+  // Pautan Google Apps Script (pilihan) — untuk simpan tempahan ke Google Sheet
+  // dan sekat unit yang sudah ditempah. Biarkan "" jika belum ada.
+  appsScriptUrl: "",
+
+  unit: [
+    // jenis: "chalet" atau "campsite". kapasiti: null = tiada had ditetapkan
+    { id:"G1", jenis:"campsite", nama:"Tapak Glamping", ikon:"⛺", gambar:"glamping.jpg", kapasiti:null, harga:70, hargaHM:70,
+      ket:"Tapak berbumbung · harga per tapak semalam", kemudahan:["Berbumbung","Lantai simen"] }
+  ],
+
+  tambahan: [
+    { id:"bbq",    nama:"Set BBQ (pemanggang + arang)", harga:30, unitTeks:"set" },
+    { id:"kayu",   nama:"Kayu api (unggun)",             harga:15, unitTeks:"ikat" },
+    { id:"tilam",  nama:"Tilam tambahan",                harga:20, unitTeks:"keping", semalam:true },
+    { id:"khemah", nama:"Sewa khemah 4 orang",           harga:40, unitTeks:"khemah", semalam:true },
+    { id:"kereta", nama:"Parkir kenderaan tambahan",     harga:5,  unitTeks:"kenderaan", semalam:true }
+  ]
+};
+
+/* ========================================================= */
+const $ = id => document.getElementById(id);
+const RM = n => "RM" + n.toLocaleString("ms-MY",{minimumFractionDigits:0,maximumFractionDigits:2});
+const state = { jenis:"campsite", unit:null, dewasa:2, kanak:0, tambahan:{}, ditempah:[] };
+
+$("namaTempat").textContent = CONFIG.nama;
+$("slogan").textContent = CONFIG.slogan;
+document.title = "Tempahan · " + CONFIG.nama;
+$("kaki").innerHTML = `📍 ${CONFIG.alamat}<br>Check-in ${CONFIG.checkinMasa} · Check-out ${CONFIG.checkoutMasa}`;
+
+// masa tiba
+["2:00 petang","3:00 petang","4:00 petang","5:00 petang","6:00 petang","7:00 malam","8:00 malam","Selepas 9:00 malam"]
+  .forEach(t => $("masaTiba").insertAdjacentHTML("beforeend", `<option>${t}</option>`));
+
+// tarikh minimum = hari ini
+const iso = d => d.toISOString().slice(0,10);
+const hariIni = new Date(); hariIni.setHours(12);
+$("checkin").min = iso(hariIni);
+$("checkin").addEventListener("change", () => {
+  const ci = new Date($("checkin").value + "T12:00");
+  const esok = new Date(ci); esok.setDate(esok.getDate()+1);
+  $("checkout").min = iso(esok);
+  if (!$("checkout").value || $("checkout").value <= $("checkin").value) $("checkout").value = iso(esok);
+  kemaskini();
+});
+$("checkout").addEventListener("change", kemaskini);
+
+function senaraiMalam(){
+  const a = $("checkin").value, b = $("checkout").value;
+  if (!a || !b || b <= a) return [];
+  const out = []; const d = new Date(a+"T12:00"), akhir = new Date(b+"T12:00");
+  while (d < akhir){ out.push(new Date(d)); d.setDate(d.getDate()+1); }
+  return out;
+}
+
+function unitPenuh(u){
+  const malam = senaraiMalam().map(iso);
+  return state.ditempah.some(t => t.unit === u.id && malam.includes(t.tarikh));
+}
+
+// tab
+document.querySelectorAll(".tab button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab button").forEach(x => x.classList.remove("aktif"));
+  b.classList.add("aktif"); state.jenis = b.dataset.jenis; lukisUnit();
+});
+
+function lukisUnit(){
+  const box = $("senaraiUnit"); box.innerHTML = "";
+  const senarai = CONFIG.unit.filter(u => u.jenis === state.jenis);
+  if (!senarai.length){ box.innerHTML = '<p class="nota" style="text-align:center;padding:18px 0">Akan datang 🌿</p>'; return; }
+  senarai.forEach(u => {
+    const penuh = unitPenuh(u);
+    const el = document.createElement("div");
+    el.className = "unit" + (state.unit?.id === u.id ? " pilih" : "") + (penuh ? " penuh" : "");
+    el.innerHTML = `
+      ${u.gambar ? `<img src="${u.gambar}" alt="${u.nama}" class="foto">` : `<div class="ikon">${u.ikon}</div>`}
+      <div class="info"><b>${u.nama}</b><small>${u.ket}</small>${u.kapasiti?`<small>Maks ${u.kapasiti} orang</small>`:""}
+        <div class="kemudahan">${u.kemudahan.map(k=>`<span>${k}</span>`).join("")}</div>
+        ${penuh ? '<span class="label-penuh">Penuh pada tarikh ini</span>' : ""}</div>
+      <div class="harga"><strong>${RM(u.harga)}</strong>${u.perOrang?"/orang":"/malam"}${u.hargaHM!==u.harga?`<br>HM ${RM(u.hargaHM)}`:""}</div>`;
+    if (!penuh) el.onclick = () => { state.unit = u; lukisUnit(); kemaskini(); };
+    box.appendChild(el);
+  });
+}
+
+// kaunter tetamu
+document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+  const k = b.dataset.k, min = k==="dewasa"?1:0;
+  state[k] = Math.max(min, Math.min(30, state[k] + +b.dataset.d));
+  $(k).textContent = state[k]; kemaskini();
+});
+
+// tambahan
+function lukisTambahan(){
+  $("senaraiTambahan").innerHTML = CONFIG.tambahan.map(t => `
+    <div class="tambahan">
+      <div><b style="font-size:14px">${t.nama}</b><small>${RM(t.harga)} / ${t.unitTeks}${t.semalam?" / malam":""}</small></div>
+      <div class="kaunter"><button data-t="${t.id}" data-d="-1">−</button><span id="t_${t.id}">0</span><button data-t="${t.id}" data-d="1">+</button></div>
+    </div>`).join("");
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+    const id = b.dataset.t; state.tambahan[id] = Math.max(0, Math.min(20, (state.tambahan[id]||0) + +b.dataset.d));
+    $("t_"+id).textContent = state.tambahan[id]; kemaskini();
+  });
+}
+
+function kira(){
+  const malam = senaraiMalam(), u = state.unit;
+  if (!malam.length || !u) return null;
+  const pax = state.dewasa + state.kanak;
+  let biasa=0, hm=0;
+  malam.forEach(d => CONFIG.hujungMinggu.includes(d.getDay()) ? hm++ : biasa++);
+  const darab = u.perOrang ? pax : 1;
+  const penginapan = (biasa*u.harga + hm*u.hargaHM) * darab;
+  const tambahanList = CONFIG.tambahan.filter(t => state.tambahan[t.id] > 0).map(t => {
+    const q = state.tambahan[t.id], jum = t.harga * q * (t.semalam ? malam.length : 1);
+    return { ...t, q, jum };
+  });
+  const jumTambahan = tambahanList.reduce((s,t)=>s+t.jum,0);
+  const jumlah = penginapan + jumTambahan;
+  return { malam, biasa, hm, pax, darab, penginapan, tambahanList, jumlah,
+           deposit: Math.ceil(jumlah * CONFIG.depositPeratus/100) };
+}
+
+const fmtTarikh = s => new Date(s+"T12:00").toLocaleDateString("ms-MY",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+
+function kemaskini(){
+  const malam = senaraiMalam();
+  $("ralatTarikh").style.display = "none";
+  if ($("checkin").value && $("checkout").value && !malam.length){
+    $("ralatTarikh").textContent = "Tarikh check-out mesti selepas check-in."; $("ralatTarikh").style.display="block";
+  }
+  $("notaMalam").textContent = malam.length ? `${malam.length} malam · Check-in ${CONFIG.checkinMasa}, check-out ${CONFIG.checkoutMasa}` : "Pilih tarikh untuk lihat unit yang kosong.";
+  if (state.unit && unitPenuh(state.unit)) state.unit = null;
+  lukisUnit();
+
+  const u = state.unit, pax = state.dewasa + state.kanak;
+  let lebih = false;
+  if (u){ lebih = !!u.kapasiti && pax > u.kapasiti;
+    $("notaKapasiti").innerHTML = lebih ? `<span style="color:#c0392b">⚠️ ${u.nama} muat maksimum ${u.kapasiti} orang. Kurangkan tetamu atau pilih unit lain.</span>` : `${pax} orang`;
+  } else $("notaKapasiti").textContent = "";
+
+  const k = kira();
+  if (!k){ $("ringkasan").innerHTML = '<p class="nota">Lengkapkan tarikh dan pilih unit dahulu.</p>'; $("hantar").disabled = true; return; }
+  let html = `
+    <div class="baris"><span>Unit</span><span>${u.ikon} ${u.nama}</span></div>
+    <div class="baris"><span>Tarikh</span><span>${fmtTarikh($("checkin").value)} → ${fmtTarikh($("checkout").value)}</span></div>
+    <div class="baris"><span>Tetamu</span><span>${state.dewasa} dewasa${state.kanak?`, ${state.kanak} kanak-kanak`:""}</span></div>`;
+  if (u.harga===u.hargaHM) html += `<div class="baris"><span>${k.malam.length} malam × ${RM(u.harga)}${u.perOrang?` × ${k.darab} org`:""}</span><span>${RM(k.penginapan)}</span></div>`;
+  else {
+  if (k.biasa) html += `<div class="baris"><span>${k.biasa} malam biasa × ${RM(u.harga)}${u.perOrang?` × ${k.darab} org`:""}</span><span>${RM(k.biasa*u.harga*k.darab)}</span></div>`;
+  if (k.hm) html += `<div class="baris"><span>${k.hm} malam hujung minggu × ${RM(u.hargaHM)}${u.perOrang?` × ${k.darab} org`:""}</span><span>${RM(k.hm*u.hargaHM*k.darab)}</span></div>`;
+  }
+  k.tambahanList.forEach(t => html += `<div class="baris"><span>${t.nama} × ${t.q}${t.semalam?` × ${k.malam.length} mlm`:""}</span><span>${RM(t.jum)}</span></div>`);
+  html += `<div class="baris jumlah"><span>Jumlah</span><span>${RM(k.jumlah)}</span></div>
+           <div class="deposit">💰 Deposit ${CONFIG.depositPeratus}% untuk sahkan: <b>${RM(k.deposit)}</b><br><small>Baki ${RM(k.jumlah-k.deposit)} dibayar semasa check-in</small></div>`;
+  $("ringkasan").innerHTML = html;
+  $("hantar").disabled = lebih;
+}
+
+function toast(m){ const t=$("toast"); t.textContent=m; t.style.display="block"; setTimeout(()=>t.style.display="none",3000); }
+
+$("hantar").onclick = async () => {
+  const nama = $("nama").value.trim(), tel = $("telefon").value.trim();
+  if (!nama || !tel){ toast("Sila isi nama dan no. telefon."); return; }
+  if (!/^[0-9+\-\s]{9,15}$/.test(tel)){ toast("No. telefon tidak sah."); return; }
+  const k = kira(), u = state.unit;
+  const idTempahan = "BK" + Date.now().toString().slice(-6);
+  const tambahanTeks = k.tambahanList.length ? k.tambahanList.map(t=>`• ${t.nama} × ${t.q}${t.semalam?` × ${k.malam.length} mlm`:""} = ${RM(t.jum)}`).join("\n") : "Tiada";
+
+  const mesej =
+`*TEMPAHAN BARU — ${CONFIG.nama}*
+No. Tempahan: ${idTempahan}
+
+👤 Nama: ${nama}
+📞 Telefon: ${tel}
+
+${u.ikon} Unit: ${u.nama}
+📅 Check-in: ${fmtTarikh($("checkin").value)}
+📅 Check-out: ${fmtTarikh($("checkout").value)} (${k.malam.length} malam)
+👥 Tetamu: ${state.dewasa} dewasa, ${state.kanak} kanak-kanak
+🕒 Anggaran tiba: ${$("masaTiba").value}
+
+➕ Tambahan:
+${tambahanTeks}
+
+💵 Jumlah: ${RM(k.jumlah)}
+💰 Deposit (${CONFIG.depositPeratus}%): ${RM(k.deposit)}
+
+📣 Rujukan: ${$("rujukan").value || "-"}
+📝 Catatan: ${$("catatan").value.trim() || "-"}`;
+
+  // simpan ke Google Sheet (jika ada)
+  if (CONFIG.appsScriptUrl){
+    try {
+      await fetch(CONFIG.appsScriptUrl, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"},
+        body: JSON.stringify({ action:"tempah", id:idTempahan, nama, telefon:tel, unit:u.id, namaUnit:u.nama,
+          checkin:$("checkin").value, checkout:$("checkout").value, malam:k.malam.map(iso),
+          dewasa:state.dewasa, kanak:state.kanak, tambahan:tambahanTeks, jumlah:k.jumlah, deposit:k.deposit,
+          masaTiba:$("masaTiba").value, rujukan:$("rujukan").value, catatan:$("catatan").value }) });
+    } catch(e){ console.warn(e); }
+  }
+  const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mesej)}`;
+  const a = $("pautanWa"); a.href = url; a.style.display = "block";
+  const w = window.open(url, "_blank");
+  toast(w ? "Membuka WhatsApp… sila tekan Hantar." : "Tekan butang hijau di bawah untuk buka WhatsApp.");
+};
+
+// ambil senarai tempahan sedia ada untuk sekat unit penuh
+async function muatTempahan(){
+  if (!CONFIG.appsScriptUrl) return;
+  try {
+    const r = await fetch(CONFIG.appsScriptUrl + "?action=senarai");
+    state.ditempah = await r.json();   // format: [{unit:"C1", tarikh:"2026-12-24"}, ...]
+    kemaskini();
+  } catch(e){ console.warn("Gagal muat tempahan", e); }
+}
+
+lukisUnit(); lukisTambahan(); kemaskini(); muatTempahan();
+</script>
+</body>
+</html>
