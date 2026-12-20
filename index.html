@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bindaud Nature Getaway</title>
 <meta name="claude:search" content="Borang tempahan campsite dan chalet untuk pelanggan. Pilih tarikh, unit chalet atau lot khemah, bilangan tetamu dan tambahan seperti set BBQ, lihat jumlah harga dan deposit, kemudian hantar tempahan melalui WhatsApp. Tema hijau hutan.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f3d2b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bindaud">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -61,6 +67,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--daun)}
 .kemudahan span{background:var(--pasir);border-radius:20px;padding:4px 10px;font-size:12px}
 footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--hutan);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;display:none;z-index:9;max-width:90%;text-align:center}
+.pasang{display:none;margin:14px auto 0;background:var(--api);color:#fff;border:0;border-radius:30px;padding:10px 22px;font:700 14px 'Plus Jakarta Sans';cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);position:relative;z-index:2}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal .isi{background:var(--putih);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:22px 20px 28px}
+.modal h3{font-family:'Fraunces',serif;color:var(--hutan);margin-bottom:10px}
+.modal ol{padding-left:20px;font-size:15px}.modal li{margin:6px 0}
+.modal button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:12px;background:var(--hutan);color:#fff;font:600 15px 'Plus Jakarta Sans'}
 </style>
 </head>
 <body>
@@ -69,6 +81,7 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
   <div class="logo">⛺🏡</div>
   <h1 id="namaTempat">Bindaud Nature Getaway</h1>
   <p id="slogan">Campsite & Chalet · Tempah dalam 1 minit</p>
+  <button class="pasang" id="btnPasang">📲 Pasang App</button>
   <svg class="gunung" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60 L0 40 L60 15 L110 38 L170 5 L240 42 L300 18 L360 36 L400 22 L400 60Z" fill="#f4efe4"/></svg>
 </header>
 
@@ -134,7 +147,10 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
     <h2>🧾 Ringkasan tempahan</h2>
     <div id="ringkasan"><p class="nota">Lengkapkan tarikh dan pilih unit dahulu.</p></div>
     <button class="btn" id="hantar" disabled>Hantar tempahan via WhatsApp</button>
-    <a class="btn" id="pautanWa" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;text-decoration:none">✅ Buka WhatsApp &amp; tekan Hantar</a>
+    <div id="pilihWa" style="display:none;margin-top:12px">
+      <p class="nota" style="text-align:center;margin-bottom:6px"><b>Pilih mana-mana satu nombor untuk hantar tempahan:</b></p>
+      <div id="senaraiWa"></div>
+    </div>
     <p class="nota" style="text-align:center">Tempahan disahkan selepas bayaran deposit diterima.</p>
   </div>
 
@@ -142,6 +158,16 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
 
 <footer id="kaki"></footer>
 <div class="toast" id="toast"></div>
+<div class="modal" id="modalPasang"><div class="isi">
+  <h3>📲 Pasang app di iPhone</h3>
+  <ol>
+    <li>Buka link ini dalam <b>Safari</b></li>
+    <li>Tekan butang <b>Share</b> ⬆️ di bawah skrin</li>
+    <li>Pilih <b>Add to Home Screen</b></li>
+    <li>Tekan <b>Add</b></li>
+  </ol>
+  <button id="tutupModal">Faham</button>
+</div></div>
 
 <script>
 /* =========================================================
@@ -150,7 +176,10 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
 const CONFIG = {
   nama: "Bindaud Nature Getaway",
   slogan: "Campsite & Chalet · Tempah dalam 1 minit",
-  whatsapp: "60128315188",          // format antarabangsa, tanpa + atau sengkang
+  // Nombor WhatsApp penerima tempahan (format 60..., tanpa + atau sengkang)
+  whatsapp: [
+    { no:"60128315188", label:"012-8315188" },
+  ],
   alamat: "Alamat lokasi anda",
   checkinMasa: "3:00 petang",
   checkoutMasa: "12:00 tengah hari",
@@ -321,7 +350,9 @@ $("hantar").onclick = async () => {
   if (!nama || !tel){ toast("Sila isi nama dan no. telefon."); return; }
   if (!/^[0-9+\-\s]{9,15}$/.test(tel)){ toast("No. telefon tidak sah."); return; }
   const k = kira(), u = state.unit;
-  const idTempahan = "BK" + Date.now().toString().slice(-6);
+  const kunci = [nama, tel, u.id, $("checkin").value, $("checkout").value, state.dewasa, state.kanak, JSON.stringify(state.tambahan)].join("|");
+  if (state.kunci !== kunci){ state.kunci = kunci; state.idTempahan = "BK" + Date.now().toString().slice(-6); }
+  const idTempahan = state.idTempahan;
   const tambahanTeks = k.tambahanList.length ? k.tambahanList.map(t=>`• ${t.nama} × ${t.q}${t.semalam?` × ${k.malam.length} mlm`:""} = ${RM(t.jum)}`).join("\n") : "Tiada";
 
   const mesej =
@@ -346,8 +377,9 @@ ${tambahanTeks}
 📣 Rujukan: ${$("rujukan").value || "-"}
 📝 Catatan: ${$("catatan").value.trim() || "-"}`;
 
-  // simpan ke Google Sheet (jika ada)
-  if (CONFIG.appsScriptUrl){
+  // simpan ke Google Sheet sekali sahaja bagi setiap tempahan
+  if (CONFIG.appsScriptUrl && state.dihantar !== kunci){
+    state.dihantar = kunci;
     try {
       await fetch(CONFIG.appsScriptUrl, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"},
         body: JSON.stringify({ action:"tempah", id:idTempahan, nama, telefon:tel, unit:u.id, namaUnit:u.nama,
@@ -356,10 +388,18 @@ ${tambahanTeks}
           masaTiba:$("masaTiba").value, rujukan:$("rujukan").value, catatan:$("catatan").value }) });
     } catch(e){ console.warn(e); }
   }
-  const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mesej)}`;
-  const a = $("pautanWa"); a.href = url; a.style.display = "block";
-  const w = window.open(url, "_blank");
-  toast(w ? "Membuka WhatsApp… sila tekan Hantar." : "Tekan butang hijau di bawah untuk buka WhatsApp.");
+  $("senaraiWa").innerHTML = CONFIG.whatsapp.map(w =>
+    `<a class="btn" href="https://wa.me/${w.no}?text=${encodeURIComponent(mesej)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;margin-top:8px">💬 WhatsApp ${w.label}</a>`).join("");
+  $("pilihWa").style.display = "block";
+  const satu = CONFIG.whatsapp.length === 1;
+  $("pilihWa").querySelector("p").style.display = satu ? "none" : "block";
+  if (satu){
+    const w = window.open(`https://wa.me/${CONFIG.whatsapp[0].no}?text=${encodeURIComponent(mesej)}`, "_blank");
+    toast(w ? "Membuka WhatsApp… sila tekan Hantar." : "Tekan butang hijau untuk buka WhatsApp.");
+    return;
+  }
+  $("pilihWa").scrollIntoView({behavior:"smooth", block:"center"});
+  toast("Tempahan direkod. Pilih nombor WhatsApp untuk hantar.");
 };
 
 // ambil senarai tempahan sedia ada untuk sekat unit penuh
@@ -373,6 +413,30 @@ async function muatTempahan(){
 }
 
 lukisUnit(); lukisTambahan(); kemaskini(); muatTempahan();
+
+// ===== Butang Pasang App =====
+{
+  const btn = $("btnPasang"), modal = $("modalPasang");
+  const dahPasang = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let promptPasang = null;
+  try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{}); } catch(e){}
+  if (!dahPasang){
+    if (iOS) btn.style.display = "inline-block";
+    addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptPasang = e; btn.style.display = "inline-block"; });
+  }
+  btn.onclick = async () => {
+    if (promptPasang){
+      promptPasang.prompt();
+      const r = await promptPasang.userChoice;
+      if (r.outcome === "accepted") btn.style.display = "none";
+      promptPasang = null;
+    } else modal.style.display = "flex";
+  };
+  $("tutupModal").onclick = () => modal.style.display = "none";
+  modal.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
+  addEventListener("appinstalled", () => { btn.style.display = "none"; toast("App berjaya dipasang 🎉"); });
+}
 </script>
 </body>
 </html>
