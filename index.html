@@ -77,6 +77,10 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
 </head>
 <body>
 
+<div id="bannerApp" style="display:none;background:#e07a2f;color:#fff;padding:10px 14px;font-size:13.5px;text-align:center">
+  Anda membuka dari WhatsApp/Facebook. <b>Untuk pasang app:</b>
+  <button id="btnChrome" style="margin-left:6px;background:#fff;color:#a0673a;border:0;border-radius:20px;padding:6px 14px;font:700 13px 'Plus Jakarta Sans';cursor:pointer">Buka dalam Chrome</button>
+</div>
 <header>
   <div class="logo">⛺🏡</div>
   <h1 id="namaTempat">Bindaud Nature Getaway</h1>
@@ -172,7 +176,7 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
     <li>Tekan butang <b>Share</b> ⬆️ di bawah skrin</li>
     <li>Pilih <b>Add to Home Screen</b>, kemudian <b>Add</b></li>
   </ol>
-  <p class="nota" style="margin-top:10px">Jika dibuka dari WhatsApp/Facebook, tekan ⋮ dan pilih <b>Buka dalam Chrome/Safari</b> dahulu.</p>
+  <p class="nota" style="margin-top:10px"><b>Dibuka dari WhatsApp di iPhone?</b> Tekan ikon kompas 🧭 (atau <b>…</b> → <b>Open in Safari</b>) dahulu, kemudian ikut langkah di atas.</p>
   <button id="tutupModal">Faham</button>
 </div></div>
 
@@ -180,7 +184,7 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
 /* =========================================================
    TETAPAN — ubah di sini sahaja
    ========================================================= */
-const VERSI = "1.1 · 20 Dis 2026";
+const VERSI = "1.2 · 20 Dis 2026";
 const CONFIG = {
   nama: "Bindaud Nature Getaway",
   slogan: "Campsite & Chalet · Tempah dalam 1 minit",
@@ -428,7 +432,19 @@ lukisUnit(); lukisTambahan(); kemaskini(); muatTempahan();
 {
   const btn = $("btnPasang"), modal = $("modalPasang");
   const dahPasang = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const ua = navigator.userAgent;
+  const iOS = /iphone|ipad|ipod/i.test(ua);
+  const android = /android/i.test(ua);
+  const dalamApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|musical_ly|Bytedance|TikTok|; wv\)/i.test(ua);
+  // Android: buka terus dalam Chrome dari browser WhatsApp/Facebook
+  const bukaChrome = () => {
+    const u = location.href.replace(/^https?:\/\//, "");
+    location.href = `intent://${u}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`;
+  };
+  if (!dahPasang && android && dalamApp){
+    $("bannerApp").style.display = "block";
+    $("btnChrome").onclick = bukaChrome;
+  }
   let promptPasang = null;
   try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{}); } catch(e){}
   if (!dahPasang){
@@ -436,6 +452,7 @@ lukisUnit(); lukisTambahan(); kemaskini(); muatTempahan();
     addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptPasang = e; });
   }
   btn.onclick = async () => {
+    if (android && dalamApp && !promptPasang){ bukaChrome(); return; }
     if (promptPasang){
       promptPasang.prompt();
       const r = await promptPasang.userChoice;
