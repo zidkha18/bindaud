@@ -164,6 +164,10 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
 
 <footer id="kaki"></footer>
 <div class="toast" id="toast"></div>
+<div id="bannerUpdate" style="display:none;position:fixed;left:12px;right:12px;bottom:16px;z-index:15;background:#1f3d2b;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.3);align-items:center;gap:10px;max-width:520px;margin:0 auto">
+  <span style="flex:1;font-size:14px">🔄 Versi baru app tersedia <b id="versiBaru"></b></span>
+  <button id="btnUpdate" style="background:#e07a2f;color:#fff;border:0;border-radius:20px;padding:8px 16px;font:700 14px 'Plus Jakarta Sans';cursor:pointer">Kemas kini</button>
+</div>
 <div class="modal" id="modalPasang"><div class="isi">
   <h3>📲 Pasang app di telefon</h3>
   <p style="font-weight:700;margin-top:6px">Android (Chrome)</p>
@@ -185,7 +189,7 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
 /* =========================================================
    TETAPAN — ubah di sini sahaja
    ========================================================= */
-const VERSI = "1.4 · 20 Dis 2026";
+const VERSI = "1.5 · 20 Dis 2026";
 const CONFIG = {
   nama: "Bindaud Nature Getaway",
   slogan: "Glamping & Chalet · Tempah dalam 1 minit",
@@ -465,6 +469,31 @@ lukisUnit(); lukisTambahan(); kemaskini(); muatTempahan();
   $("tutupModal").onclick = () => modal.style.display = "none";
   modal.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
   addEventListener("appinstalled", () => { btn.style.display = "none"; toast("App berjaya dipasang 🎉"); });
+
+  // ===== Semak versi baru =====
+  const semakVersi = async () => {
+    try {
+      const r = await fetch("index.html?semak=" + Date.now(), { cache:"no-store" });
+      const m = (await r.text()).match(/const VERSI = "([^"]+)"/);
+      if (m && m[1] !== VERSI){
+        $("versiBaru").textContent = "(" + m[1].split(" ·")[0] + ")";
+        $("bannerUpdate").style.display = "flex";
+      }
+    } catch(e){}
+  };
+  $("btnUpdate").onclick = async () => {
+    $("btnUpdate").textContent = "Mengemas kini…";
+    try {
+      if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+      const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+      for (const r of regs) await r.update();
+    } catch(e){}
+    location.replace(location.pathname + "?v=" + Date.now());
+  };
+  if (location.protocol.startsWith("http")){
+    setTimeout(semakVersi, 2000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) semakVersi(); });
+  }
 }
 </script>
 </body>
