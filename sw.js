@@ -1,5 +1,5 @@
 // Service worker ringkas: simpan fail asas supaya app boleh dipasang & buka laju
-const CACHE = "bindaud-v1";
+const CACHE = "bindaud-v1-1";
 const FAIL = ["./", "./index.html", "./glamping.jpg", "./icon-192.png", "./icon-512.png", "./manifest.json"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FAIL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

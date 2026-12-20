@@ -82,6 +82,7 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
   <h1 id="namaTempat">Bindaud Nature Getaway</h1>
   <p id="slogan">Campsite & Chalet · Tempah dalam 1 minit</p>
   <button class="pasang" id="btnPasang">📲 Pasang App</button>
+  <p id="versiAtas" style="font-size:11px;opacity:.6;margin-top:10px;position:relative;z-index:2"></p>
   <svg class="gunung" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60 L0 40 L60 15 L110 38 L170 5 L240 42 L300 18 L360 36 L400 22 L400 60Z" fill="#f4efe4"/></svg>
 </header>
 
@@ -159,13 +160,19 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
 <footer id="kaki"></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modalPasang"><div class="isi">
-  <h3>📲 Pasang app di iPhone</h3>
+  <h3>📲 Pasang app di telefon</h3>
+  <p style="font-weight:700;margin-top:6px">Android (Chrome)</p>
   <ol>
-    <li>Buka link ini dalam <b>Safari</b></li>
-    <li>Tekan butang <b>Share</b> ⬆️ di bawah skrin</li>
-    <li>Pilih <b>Add to Home Screen</b></li>
-    <li>Tekan <b>Add</b></li>
+    <li>Tekan <b>⋮</b> di atas kanan</li>
+    <li>Pilih <b>Install app</b> atau <b>Add to Home screen</b></li>
+    <li>Tekan <b>Install</b> / <b>Add</b></li>
   </ol>
+  <p style="font-weight:700;margin-top:10px">iPhone (Safari)</p>
+  <ol>
+    <li>Tekan butang <b>Share</b> ⬆️ di bawah skrin</li>
+    <li>Pilih <b>Add to Home Screen</b>, kemudian <b>Add</b></li>
+  </ol>
+  <p class="nota" style="margin-top:10px">Jika dibuka dari WhatsApp/Facebook, tekan ⋮ dan pilih <b>Buka dalam Chrome/Safari</b> dahulu.</p>
   <button id="tutupModal">Faham</button>
 </div></div>
 
@@ -173,6 +180,7 @@ footer{text-align:center;font-size:12px;color:var(--kelabu);padding:0 20px 30px}
 /* =========================================================
    TETAPAN — ubah di sini sahaja
    ========================================================= */
+const VERSI = "1.1 · 20 Dis 2026";
 const CONFIG = {
   nama: "Bindaud Nature Getaway",
   slogan: "Campsite & Chalet · Tempah dalam 1 minit",
@@ -206,13 +214,15 @@ const CONFIG = {
 
 /* ========================================================= */
 const $ = id => document.getElementById(id);
+document.addEventListener("DOMContentLoaded",()=>{});
 const RM = n => "RM" + n.toLocaleString("ms-MY",{minimumFractionDigits:0,maximumFractionDigits:2});
 const state = { jenis:"campsite", unit:null, dewasa:2, kanak:0, tambahan:{}, ditempah:[] };
 
 $("namaTempat").textContent = CONFIG.nama;
 $("slogan").textContent = CONFIG.slogan;
 document.title = "Tempahan · " + CONFIG.nama;
-$("kaki").innerHTML = `📍 ${CONFIG.alamat}<br>Check-in ${CONFIG.checkinMasa} · Check-out ${CONFIG.checkoutMasa}`;
+$("versiAtas").textContent = "Versi " + VERSI;
+$("kaki").innerHTML = `📍 ${CONFIG.alamat}<br>Check-in ${CONFIG.checkinMasa} · Check-out ${CONFIG.checkoutMasa}<br><span style="opacity:.7">Versi ${VERSI}</span>`;
 
 // masa tiba
 ["2:00 petang","3:00 petang","4:00 petang","5:00 petang","6:00 petang","7:00 malam","8:00 malam","Selepas 9:00 malam"]
@@ -422,8 +432,8 @@ lukisUnit(); lukisTambahan(); kemaskini(); muatTempahan();
   let promptPasang = null;
   try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{}); } catch(e){}
   if (!dahPasang){
-    if (iOS) btn.style.display = "inline-block";
-    addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptPasang = e; btn.style.display = "inline-block"; });
+    btn.style.display = "inline-block";   // sentiasa tunjuk butang
+    addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptPasang = e; });
   }
   btn.onclick = async () => {
     if (promptPasang){
